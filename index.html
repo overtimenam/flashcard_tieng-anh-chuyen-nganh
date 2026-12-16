@@ -3,132 +3,302 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VocabMaster – English for Accounting</title>
+<title>English for Accounting - Ôn từ vựng</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
   body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #f0f4ff; color: #1f2937; min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #111111;
+    margin: 0;
+    padding: 20px;
+    font-size: 15px;
+    line-height: 1.5;
   }
-  header { text-align: center; margin-bottom: 20px; }
-  h1 { font-size: 1.5rem; color: #4f46e5; margin-bottom: 10px; }
-  .stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .stats span {
-    background: #fff; padding: 5px 12px; border-radius: 999px;
-    font-size: 0.82rem; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
   }
-  .stats b { color: #4f46e5; }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #333;
+  }
 
-  .card {
-    perspective: 1200px; width: 100%; max-width: 520px; height: 330px;
-    margin: 0 auto 18px; cursor: pointer;
+  /* Thanh thống kê cơ bản */
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: #f5f5f5;
+    border: 1px solid #cccccc;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
   }
-  .card-inner {
-    position: relative; width: 100%; height: 100%;
-    transition: transform .6s cubic-bezier(.4,.2,.2,1);
-    transform-style: preserve-3d;
-  }
-  .card.flipped .card-inner { transform: rotateY(180deg); }
-  .card-face {
-    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    border-radius: 16px; background: #fff;
-    box-shadow: 0 6px 24px rgba(79,70,229,.12);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 40px 24px 28px; text-align: center;
-  }
-  .card-back { transform: rotateY(180deg); background: #fafaff; }
-  .card-category {
-    position: absolute; top: 12px; left: 12px;
-    background: #eef2ff; color: #6366f1;
-    font-size: 0.68rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
-  }
-  .card-word { font-size: 1.7rem; font-weight: 700; color: #4f46e5; line-height: 1.3; }
-  .card-meaning { font-size: 1.25rem; font-weight: 600; color: #111827; line-height: 1.45; }
-  .hint { position: absolute; bottom: 14px; font-size: 0.78rem; color: #9ca3af; }
+  .summary b { font-weight: bold; }
 
-  .ratings { display: flex; gap: 8px; justify-content: center; max-width: 520px; margin: 0 auto; }
-  .rate-btn {
-    flex: 1; padding: 12px 4px; border: none; border-radius: 12px;
-    font-size: 0.85rem; font-weight: 600; color: #fff; cursor: pointer;
-    transition: transform .1s, box-shadow .2s;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  /* Thanh công cụ / bộ lọc */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid #cccccc;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: #fafafa;
   }
-  .rate-btn small { opacity: .7; font-weight: 400; font-size: .7rem; }
-  .rate-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
-  .rate-btn.again { background: #ef4444; }
-  .rate-btn.hard  { background: #f59e0b; }
-  .rate-btn.good  { background: #10b981; }
-  .rate-btn.easy  { background: #3b82f6; }
+  .toolbar label {
+    font-size: 14px;
+  }
+  select, input[type="text"], button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 6px 10px;
+    border: 1px solid #999999;
+    background: #ffffff;
+    color: #111111;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:hover {
+    background: #eaeaea;
+  }
+  button.active-tab {
+    background: #333333;
+    color: #ffffff;
+    border-color: #333333;
+  }
+  input[type="text"] {
+    min-width: 180px;
+  }
 
-  .flip-btn {
-    display: block; margin: 0 auto; padding: 12px 44px;
-    background: #4f46e5; color: #fff; border: none; border-radius: 12px;
-    font-size: 1rem; font-weight: 600; cursor: pointer;
+  /* Chuyển chế độ xem */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
   }
-  .flip-btn:hover { background: #4338ca; }
-  .empty { text-align: center; padding: 40px; font-size: 1.05rem; color: #6b7280; line-height: 1.7; }
+  .tabs button {
+    padding: 8px 16px;
+    font-weight: bold;
+  }
 
-  footer { margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  footer button {
-    padding: 8px 16px; border: 1px solid #d1d5db; background: #fff;
-    border-radius: 8px; cursor: pointer; font-size: 0.82rem; color: #374151;
+  /* Chế độ 1: Thẻ từng từ */
+  .card-box {
+    border: 2px solid #333333;
+    padding: 30px 20px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 14px;
+    background: #ffffff;
   }
-  footer button:hover { background: #f9fafb; }
-  [hidden] { display: none !important; }
+  .card-meta {
+    font-size: 13px;
+    color: #555555;
+    margin-bottom: 14px;
+  }
+  .card-word {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    word-break: break-word;
+  }
+  .card-meaning {
+    font-size: 20px;
+    background: #f0f0f0;
+    border: 1px solid #cccccc;
+    padding: 12px 18px;
+    max-width: 700px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-meaning.hidden-meaning {
+    color: transparent;
+    background: #eeeeee;
+    user-select: none;
+    border-style: dashed;
+  }
+  .card-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+  .card-controls button {
+    padding: 8px 14px;
+  }
+  .btn-learned {
+    min-width: 160px;
+  }
+  .is-learned {
+    background: #d9f2d9 !important;
+    border-color: #2e7d32 !important;
+  }
+
+  /* Chế độ 2: Bảng toàn bộ từ */
+  .list-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border: 1px solid #cccccc;
+    background: #fafafa;
+    font-size: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #cccccc;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #eeeeee;
+    font-weight: bold;
+  }
+  tr:nth-child(even) {
+    background: #fafafa;
+  }
+  .td-center {
+    text-align: center;
+    width: 50px;
+  }
+  .td-status {
+    text-align: center;
+    width: 90px;
+  }
+  .meaning-cell.blurred {
+    color: transparent;
+    background: #eeeeee;
+    user-select: none;
+    cursor: pointer;
+  }
+  .meaning-cell.blurred:hover {
+    background: #e2e2e2;
+  }
+  .row-learned {
+    background: #f1f9f1 !important;
+  }
+  .btn-small {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  .hint-text {
+    font-size: 13px;
+    color: #555555;
+    margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
+<div class="container">
 
-<header>
-  <h1>📚 English for Accounting</h1>
-  <div class="stats">
-    <span>Tổng: <b id="statTotal">0</b></span>
-    <span>Đến hạn: <b id="statDue">0</b></span>
-    <span>Đã học: <b id="statLearned">0</b></span>
-  </div>
-</header>
+  <h1>English for Accounting – Ôn từ vựng cơ bản</h1>
 
-<main>
-  <div id="emptyState" class="empty" hidden>
-    🎉 Hôm nay bạn đã học xong hết từ đến hạn!<br>
-    <small>Quay lại sau nhé.</small>
+  <div class="summary">
+    <span>Tổng số từ: <b id="statTotal">0</b></span>
+    <span>Đã thuộc: <b id="statLearned">0</b></span>
+    <span>Chưa thuộc: <b id="statUnlearned">0</b></span>
+    <span>Đang hiển thị: <b id="statFiltered">0</b></span>
   </div>
 
-  <div id="cardArea">
-    <div id="card" class="card">
-      <div class="card-inner">
-        <div class="card-face card-front">
-          <div class="card-category" id="cardCategoryFront"></div>
-          <div class="card-word" id="cardWord"></div>
-          <div class="hint">Nhấn Space hoặc click để lật thẻ</div>
-        </div>
-        <div class="card-face card-back">
-          <div class="card-category" id="cardCategoryBack"></div>
-          <div class="card-meaning" id="cardMeaning"></div>
-        </div>
+  <div class="toolbar">
+    <label>Chủ đề:
+      <select id="categoryFilter"></select>
+    </label>
+    <label>Trạng thái:
+      <select id="statusFilter">
+        <option value="all">Tất cả</option>
+        <option value="unlearned">Chưa thuộc</option>
+        <option value="learned">Đã thuộc</option>
+      </select>
+    </label>
+    <label>Tìm kiếm:
+      <input type="text" id="searchInput" placeholder="Nhập từ tiếng Anh hoặc nghĩa...">
+    </label>
+    <button id="shuffleBtn" type="button">Trộn thứ tự</button>
+    <button id="resetOrderBtn" type="button">Về thứ tự gốc</button>
+    <button id="resetLearnedBtn" type="button">Đặt lại trạng thái đã thuộc</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabCard" type="button" class="active-tab">Chế độ thẻ từng từ</button>
+    <button id="tabList" type="button">Chế độ xem toàn bộ danh sách</button>
+  </div>
+
+  <!-- CHẾ ĐỘ 1: THẺ TỪNG TỪ -->
+  <div id="viewCard">
+    <div id="cardEmpty" style="display:none; padding:20px; border:1px solid #ccc; margin-bottom:14px;">
+      Không có từ nào phù hợp với bộ lọc hiện tại.
+    </div>
+
+    <div id="cardContent">
+      <div class="card-box">
+        <div class="card-meta" id="cardMeta"></div>
+        <div class="card-word" id="cardWord"></div>
+        <div class="card-meaning" id="cardMeaning"></div>
       </div>
-    </div>
 
-    <div id="ratingButtons" class="ratings" hidden>
-      <button class="rate-btn again" data-rating="0">Lại<small>1</small></button>
-      <button class="rate-btn hard"  data-rating="1">Khó<small>2</small></button>
-      <button class="rate-btn good"  data-rating="2">Tốt<small>3</small></button>
-      <button class="rate-btn easy"  data-rating="3">Dễ<small>4</small></button>
+      <div class="card-controls">
+        <button id="prevBtn" type="button">← Từ trước</button>
+        <button id="toggleMeaningBtn" type="button">Hiện / Ẩn nghĩa (Space)</button>
+        <button id="nextBtn" type="button">Từ tiếp theo →</button>
+        <button id="learnedToggleBtn" type="button" class="btn-learned">Đánh dấu: Chưa thuộc</button>
+      </div>
+      <p class="hint-text" style="text-align:center; margin-top:10px;">
+        Phím tắt: ← / → để chuyển từ, Space để ẩn/hiện nghĩa, Enter hoặc L để đổi trạng thái Đã thuộc.
+      </p>
     </div>
-
-    <button id="flipBtn" class="flip-btn">Lật thẻ</button>
   </div>
-</main>
 
-<footer>
-  <button id="resetBtn">🔄 Đặt lại tiến độ</button>
-</footer>
+  <!-- CHẾ ĐỘ 2: XEM TOÀN BỘ DANH SÁCH -->
+  <div id="viewList" style="display:none;">
+    <div class="list-controls">
+      <button id="showAllMeaningsBtn" type="button">Hiện tất cả nghĩa</button>
+      <button id="hideAllMeaningsBtn" type="button">Ẩn tất cả nghĩa (để tự kiểm tra)</button>
+      <button id="markAllFilteredLearnedBtn" type="button">Đánh dấu tất cả đang hiện là Đã thuộc</button>
+      <button id="unmarkAllFilteredLearnedBtn" type="button">Bỏ đánh dấu tất cả đang hiện</button>
+    </div>
+    <p class="hint-text">
+      Mẹo: Khi ẩn nghĩa, bạn có thể bấm trực tiếp vào ô nghĩa tiếng Việt của từng dòng để xem riêng từ đó, hoặc tick cột "Đã thuộc".
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th class="td-center">STT</th>
+          <th>Từ tiếng Anh</th>
+          <th>Nghĩa tiếng Việt</th>
+          <th>Chủ đề</th>
+          <th class="td-status">Đã thuộc</th>
+        </tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+  </div>
+
+</div>
 
 <script>
-/* ============ KHO TỪ VỰNG – trích từ English_for_Accounting.docx ============ */
+/* ============ DỮ LIỆU 226 TỪ ============ */
 const VOCAB = [
-  // 1. QUY TRÌNH GHI SỔ KẾ TOÁN (20)
+  // 1. Quy trình ghi sổ kế toán (20)
   ["Accounting Cycle", "Chu trình kế toán", "Quy trình ghi sổ"],
   ["Transaction Analysis", "Phân tích nghiệp vụ kinh tế", "Quy trình ghi sổ"],
   ["Account Title", "Tên tài khoản kế toán", "Quy trình ghi sổ"],
@@ -150,7 +320,7 @@ const VOCAB = [
   ["On Account", "Mua chịu / bán chịu / ghi nợ, tùy ngữ cảnh", "Quy trình ghi sổ"],
   ["Bookkeeping Function", "Chức năng ghi sổ kế toán", "Quy trình ghi sổ"],
 
-  // 2. BẢNG CÂN ĐỐI KẾ TOÁN VÀ CÁC KHOẢN MỤC (22)
+  // 2. Bảng cân đối kế toán (22)
   ["Cash and Cash Equivalents", "Tiền và các khoản tương đương tiền", "Bảng cân đối kế toán"],
   ["Short-Term Investments", "Các khoản đầu tư ngắn hạn", "Bảng cân đối kế toán"],
   ["Long-Term Notes Receivable", "Các khoản phải thu dài hạn bằng giấy nhận nợ", "Bảng cân đối kế toán"],
@@ -174,7 +344,7 @@ const VOCAB = [
   ["Long-Term Notes Payable", "Các khoản vay dài hạn bằng giấy nhận nợ", "Bảng cân đối kế toán"],
   ["Short-Term Creditors", "Các chủ nợ ngắn hạn", "Bảng cân đối kế toán"],
 
-  // 3. BÁO CÁO KẾT QUẢ KINH DOANH VÀ VỐN CHỦ SỞ HỮU (26)
+  // 3. Báo cáo KQKD & VCSH (26)
   ["Statement of Owner's Equity", "Báo cáo vốn chủ sở hữu", "Báo cáo KQKD & VCSH"],
   ["Retained Earnings Statement", "Báo cáo lợi nhuận giữ lại", "Báo cáo KQKD & VCSH"],
   ["Retained Earnings", "Lợi nhuận giữ lại / lợi nhuận chưa phân phối", "Báo cáo KQKD & VCSH"],
@@ -202,7 +372,7 @@ const VOCAB = [
   ["Ending Inventory", "Hàng tồn kho cuối kỳ", "Báo cáo KQKD & VCSH"],
   ["Inventory on Hand", "Hàng tồn kho thực tế hiện có", "Báo cáo KQKD & VCSH"],
 
-  // 4. BÁO CÁO LƯU CHUYỂN TIỀN TỆ (30)
+  // 4. Lưu chuyển tiền tệ (29)
   ["Cash Inflows", "Dòng tiền vào", "Lưu chuyển tiền tệ"],
   ["Cash Outflows", "Dòng tiền ra", "Lưu chuyển tiền tệ"],
   ["Cash Receipts", "Các khoản tiền thu được", "Lưu chuyển tiền tệ"],
@@ -233,7 +403,7 @@ const VOCAB = [
   ["Repay Amounts Borrowed", "Hoàn trả các khoản tiền đã vay", "Lưu chuyển tiền tệ"],
   ["Repurchase Shares", "Mua lại cổ phiếu", "Lưu chuyển tiền tệ"],
 
-  // 5.1 CHỨC NĂNG QUẢN LÝ VÀ NHÂN SỰ (19)
+  // 5.1 Quản trị & nhân sự (19)
   ["Planning", "Lập kế hoạch", "Quản trị & nhân sự"],
   ["Directing", "Điều hành / chỉ đạo", "Quản trị & nhân sự"],
   ["Controlling", "Kiểm soát", "Quản trị & nhân sự"],
@@ -254,7 +424,7 @@ const VOCAB = [
   ["Treasurer", "Người phụ trách quản lý ngân quỹ doanh nghiệp", "Quản trị & nhân sự"],
   ["Supervisors", "Người giám sát / quản đốc", "Quản trị & nhân sự"],
 
-  // 5.2 SẢN XUẤT VÀ CHI PHÍ (25)
+  // 5.2 Sản xuất & chi phí (25)
   ["Manufacturing", "Hoạt động sản xuất / chế tạo", "Sản xuất & chi phí"],
   ["Manufacturing Process", "Quy trình sản xuất", "Sản xuất & chi phí"],
   ["Raw Materials", "Nguyên vật liệu thô", "Sản xuất & chi phí"],
@@ -281,7 +451,7 @@ const VOCAB = [
   ["Factory Depreciation", "Chi phí khấu hao nhà xưởng / thiết bị nhà máy", "Sản xuất & chi phí"],
   ["Factory Insurance", "Chi phí bảo hiểm nhà xưởng", "Sản xuất & chi phí"],
 
-  // 5.3 PHƯƠNG PHÁP QUẢN TRỊ CHI PHÍ HIỆN ĐẠI (17)
+  // 5.3 Quản trị chi phí hiện đại (17)
   ["Value Chain", "Chuỗi giá trị", "Quản trị chi phí hiện đại"],
   ["Lean Manufacturing", "Sản xuất tinh gọn", "Quản trị chi phí hiện đại"],
   ["Just-in-Time (JIT) Inventory", "Hàng tồn kho đúng thời điểm", "Quản trị chi phí hiện đại"],
@@ -300,7 +470,7 @@ const VOCAB = [
   ["Financial Measures", "Các chỉ tiêu tài chính", "Quản trị chi phí hiện đại"],
   ["Nonfinancial Measures", "Các chỉ tiêu phi tài chính", "Quản trị chi phí hiện đại"],
 
-  // 6. ĐẠO ĐỨC KẾ TOÁN VÀ TRÁCH NHIỆM DOANH NGHIỆP (24)
+  // 6. Đạo đức kế toán & CSR (24)
   ["Stakeholders", "Các bên liên quan", "Đạo đức kế toán & CSR"],
   ["Ethical Dilemma", "Tình huống khó xử về đạo đức", "Đạo đức kế toán & CSR"],
   ["Ethical Behavior", "Hành vi có đạo đức", "Đạo đức kế toán & CSR"],
@@ -326,7 +496,7 @@ const VOCAB = [
   ["Social Compliance Audit", "Đánh giá việc tuân thủ trách nhiệm xã hội", "Đạo đức kế toán & CSR"],
   ["IMA Statement of Ethical Professional Practice", "Bộ quy tắc thực hành nghề nghiệp có đạo đức của Hiệp hội Kế toán Quản trị Hoa Kỳ", "Đạo đức kế toán & CSR"],
 
-  // 7. THUẬT NGỮ CẦN CHỈNH LẠI CÁCH DỊCH (13)
+  // 7. Thuật ngữ cần lưu ý (13)
   ["Sales Discounts", "Chiết khấu bán hàng / chiết khấu thanh toán", "Thuật ngữ cần lưu ý"],
   ["Sales Returns and Allowances", "Hàng bán bị trả lại và giảm giá hàng bán", "Thuật ngữ cần lưu ý"],
   ["Corporation", "Công ty có tư cách pháp nhân độc lập", "Thuật ngữ cần lưu ý"],
@@ -341,7 +511,7 @@ const VOCAB = [
   ["Income from Operations", "Lợi nhuận từ hoạt động kinh doanh", "Thuật ngữ cần lưu ý"],
   ["Net Income", "Lợi nhuận thuần / lợi nhuận ròng", "Thuật ngữ cần lưu ý"],
 
-  // 8. CỤM TỪ TIẾNG ANH THƯỜNG GẶP KHI DỊCH VĂN BẢN (31)
+  // 8. Cụm từ thường gặp (31)
   ["Consists of", "Bao gồm / cấu thành từ", "Cụm từ thường gặp"],
   ["Is referred to as", "Được gọi là", "Cụm từ thường gặp"],
   ["Is known as", "Được biết đến với tên gọi là", "Cụm từ thường gặp"],
@@ -375,134 +545,355 @@ const VOCAB = [
   ["Provide information about", "Cung cấp thông tin về", "Cụm từ thường gặp"]
 ];
 
-/* ============ LOGIC ============ */
-const STORAGE_KEY = 'vocabmaster_accounting_v1';
-const DAY_MS = 24 * 60 * 60 * 1000;
+/* ============ TRẠNG THÁI & LƯU TRỮ ============ */
+const STORAGE_KEY = "accounting_basic_learned_v1";
 
-let deck = [];
-let currentCard = null;
-let isFlipped = false;
+let items = [];          // Danh sách hiện tại (có thể bị trộn)
+let originalItems = [];  // Thứ tự gốc
+let learnedMap = {};     // { word: true/false }
+let currentIndex = 0;    // Vị trí thẻ hiện tại trong mảng filtered
+let meaningVisible = false;
+let listMeaningsVisible = false;
+let activeView = "card"; // "card" | "list"
 
-function initDeck(vocab) {
-  return vocab.map((v, i) => ({
-    id: i,
+function loadLearned() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLearned() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedMap));
+}
+
+function buildInitialItems() {
+  return VOCAB.map((v, idx) => ({
+    id: idx,
     word: v[0],
     meaning: v[1],
-    category: v[2] || '',
-    repetitions: 0,
-    interval: 0,
-    ease: 2.5,
-    dueDate: 0,
-    lastReviewed: null
+    category: v[2]
   }));
 }
 
-function loadDeck() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    try { return JSON.parse(saved); } catch (e) { /* hỏng thì tạo lại */ }
-  }
-  return initDeck(VOCAB);
+/* ============ LỌC & THỐNG KÊ ============ */
+function getFilteredItems() {
+  const category = document.getElementById("categoryFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  return items.filter(item => {
+    if (category !== "all" && item.category !== category) return false;
+    const isLearned = !!learnedMap[item.word];
+    if (status === "learned" && !isLearned) return false;
+    if (status === "unlearned" && isLearned) return false;
+    if (keyword) {
+      const w = item.word.toLowerCase();
+      const m = item.meaning.toLowerCase();
+      if (!w.includes(keyword) && !m.includes(keyword)) return false;
+    }
+    return true;
+  });
 }
 
-function saveDeck() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(deck));
+function updateSummary(filteredCount) {
+  const total = items.length;
+  const learned = items.filter(i => !!learnedMap[i.word]).length;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statLearned").textContent = learned;
+  document.getElementById("statUnlearned").textContent = total - learned;
+  document.getElementById("statFiltered").textContent = filteredCount;
 }
 
-function updateCard(card, rating) {
-  const q = [2, 3, 4, 5][rating];
-  if (q < 3) {
-    card.repetitions = 0;
-    card.interval = 0;
-    card.dueDate = Date.now();
-  } else {
-    if (card.repetitions === 0) card.interval = 1;
-    else if (card.repetitions === 1) card.interval = 6;
-    else card.interval = Math.round(card.interval * card.ease);
-    card.repetitions++;
-    card.dueDate = Date.now() + card.interval * DAY_MS;
-  }
-  card.ease = Math.max(1.3, card.ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
-  card.lastReviewed = Date.now();
-  return card;
+/* ============ KHỞI TẠO BỘ LỌC CHỦ ĐỀ ============ */
+function initCategoryFilter() {
+  const sel = document.getElementById("categoryFilter");
+  const categories = [...new Set(VOCAB.map(v => v[2]))];
+  sel.innerHTML = '<option value="all">Tất cả chủ đề</option>';
+  categories.forEach(cat => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    sel.appendChild(opt);
+  });
 }
 
+/* ============ CHẾ ĐỘ THẺ TỪNG TỪ ============ */
 function renderCard() {
-  if (!currentCard) return;
-  document.getElementById('cardWord').textContent = currentCard.word;
-  document.getElementById('cardMeaning').textContent = currentCard.meaning;
-  document.getElementById('cardCategoryFront').textContent = currentCard.category;
-  document.getElementById('cardCategoryBack').textContent = currentCard.category;
-  isFlipped = false;
-  document.getElementById('card').classList.remove('flipped');
-  document.getElementById('ratingButtons').hidden = true;
-  document.getElementById('flipBtn').hidden = false;
-}
+  const filtered = getFilteredItems();
+  updateSummary(filtered.length);
 
-function nextCard() {
-  const now = Date.now();
-  const due = deck.filter(c => c.dueDate <= now);
-  if (due.length === 0) {
-    currentCard = null;
-    document.getElementById('cardArea').hidden = true;
-    document.getElementById('emptyState').hidden = false;
+  if (filtered.length === 0) {
+    document.getElementById("cardEmpty").style.display = "block";
+    document.getElementById("cardContent").style.display = "none";
     return;
   }
-  due.sort((a, b) => a.dueDate - b.dueDate);
-  currentCard = due[0];
-  document.getElementById('cardArea').hidden = false;
-  document.getElementById('emptyState').hidden = true;
-  renderCard();
+  document.getElementById("cardEmpty").style.display = "none";
+  document.getElementById("cardContent").style.display = "block";
+
+  if (currentIndex >= filtered.length) currentIndex = 0;
+  if (currentIndex < 0) currentIndex = filtered.length - 1;
+
+  const item = filtered[currentIndex];
+  const isLearned = !!learnedMap[item.word];
+
+  document.getElementById("cardMeta").textContent =
+    `Chủ đề: ${item.category}  |  Từ ${currentIndex + 1} / ${filtered.length}`;
+  document.getElementById("cardWord").textContent = item.word;
+
+  const meaningEl = document.getElementById("cardMeaning");
+  meaningEl.textContent = meaningVisible ? item.meaning : "Nhấn để xem nghĩa";
+  if (meaningVisible) {
+    meaningEl.classList.remove("hidden-meaning");
+  } else {
+    meaningEl.classList.add("hidden-meaning");
+  }
+
+  const toggleBtn = document.getElementById("learnedToggleBtn");
+  if (isLearned) {
+    toggleBtn.textContent = "Trạng thái: Đã thuộc";
+    toggleBtn.classList.add("is-learned");
+  } else {
+    toggleBtn.textContent = "Trạng thái: Chưa thuộc";
+    toggleBtn.classList.remove("is-learned");
+  }
 }
 
-function updateStats() {
-  const now = Date.now();
-  document.getElementById('statTotal').textContent = deck.length;
-  document.getElementById('statDue').textContent = deck.filter(c => c.dueDate <= now).length;
-  document.getElementById('statLearned').textContent = deck.filter(c => c.repetitions > 0).length;
+/* ============ CHẾ ĐỘ DANH SÁCH TOÀN BỘ ============ */
+function renderList() {
+  const filtered = getFilteredItems();
+  updateSummary(filtered.length);
+
+  const tbody = document.getElementById("listBody");
+  tbody.innerHTML = "";
+
+  if (filtered.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.textContent = "Không có từ nào phù hợp.";
+    td.style.textAlign = "center";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach((item, index) => {
+    const isLearned = !!learnedMap[item.word];
+    const tr = document.createElement("tr");
+    if (isLearned) tr.classList.add("row-learned");
+
+    // STT
+    const tdIndex = document.createElement("td");
+    tdIndex.className = "td-center";
+    tdIndex.textContent = index + 1;
+
+    // Từ tiếng Anh
+    const tdWord = document.createElement("td");
+    tdWord.textContent = item.word;
+    tdWord.style.fontWeight = "bold";
+
+    // Nghĩa tiếng Việt
+    const tdMeaning = document.createElement("td");
+    tdMeaning.textContent = item.meaning;
+    tdMeaning.className = "meaning-cell" + (listMeaningsVisible ? "" : " blurred");
+    tdMeaning.title = "Bấm để hiện/ẩn nghĩa từ này";
+    tdMeaning.addEventListener("click", () => {
+      tdMeaning.classList.toggle("blurred");
+    });
+
+    // Chủ đề
+    const tdCat = document.createElement("td");
+    tdCat.textContent = item.category;
+
+    // Trạng thái đã thuộc
+    const tdStatus = document.createElement("td");
+    tdStatus.className = "td-status";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isLearned;
+    cb.title = "Tick nếu đã thuộc từ này";
+    cb.addEventListener("change", () => {
+      if (cb.checked) learnedMap[item.word] = true;
+      else delete learnedMap[item.word];
+      saveLearned();
+      tr.classList.toggle("row-learned", cb.checked);
+      updateSummary(getFilteredItems().length);
+      renderCardIfVisible();
+    });
+    tdStatus.appendChild(cb);
+
+    tr.appendChild(tdIndex);
+    tr.appendChild(tdWord);
+    tr.appendChild(tdMeaning);
+    tr.appendChild(tdCat);
+    tr.appendChild(tdStatus);
+    tbody.appendChild(tr);
+  });
 }
 
-function flip() {
-  if (!currentCard) return;
-  isFlipped = !isFlipped;
-  document.getElementById('card').classList.toggle('flipped', isFlipped);
-  document.getElementById('ratingButtons').hidden = !isFlipped;
-  document.getElementById('flipBtn').hidden = isFlipped;
+function renderCardIfVisible() {
+  if (activeView === "card") renderCard();
 }
 
-function rate(rating) {
-  if (!currentCard) return;
-  updateCard(currentCard, rating);
-  saveDeck();
-  nextCard();
-  updateStats();
+/* ============ CHUYỂN CHẾ ĐỘ XEM ============ */
+function switchView(view) {
+  activeView = view;
+  const tabCard = document.getElementById("tabCard");
+  const tabList = document.getElementById("tabList");
+  const viewCard = document.getElementById("viewCard");
+  const viewList = document.getElementById("viewList");
+
+  if (view === "card") {
+    tabCard.classList.add("active-tab");
+    tabList.classList.remove("active-tab");
+    viewCard.style.display = "block";
+    viewList.style.display = "none";
+    renderCard();
+  } else {
+    tabList.classList.add("active-tab");
+    tabCard.classList.remove("active-tab");
+    viewCard.style.display = "none";
+    viewList.style.display = "block";
+    renderList();
+  }
 }
 
-document.getElementById('card').addEventListener('click', flip);
-document.getElementById('flipBtn').addEventListener('click', flip);
-document.querySelectorAll('.rate-btn').forEach(btn => {
-  btn.addEventListener('click', e => rate(+e.currentTarget.dataset.rating));
-});
+/* ============ GẮN SỰ KIỆN ============ */
+function bindEvents() {
+  document.getElementById("categoryFilter").addEventListener("change", () => {
+    currentIndex = 0;
+    activeView === "card" ? renderCard() : renderList();
+  });
+  document.getElementById("statusFilter").addEventListener("change", () => {
+    currentIndex = 0;
+    activeView === "card" ? renderCard() : renderList();
+  });
+  document.getElementById("searchInput").addEventListener("input", () => {
+    currentIndex = 0;
+    activeView === "card" ? renderCard() : renderList();
+  });
 
-document.addEventListener('keydown', e => {
-  if (!currentCard) return;
-  if (e.code === 'Space') { e.preventDefault(); flip(); }
-  if (isFlipped && ['1','2','3','4'].includes(e.key)) rate(+e.key - 1);
-});
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    currentIndex = 0;
+    activeView === "card" ? renderCard() : renderList();
+  });
 
-document.getElementById('resetBtn').addEventListener('click', () => {
-  if (!confirm('Xoá toàn bộ tiến độ học? (Vẫn giữ nguyên kho từ vựng)')) return;
-  deck = initDeck(VOCAB);
-  saveDeck();
-  nextCard();
-  updateStats();
-});
+  document.getElementById("resetOrderBtn").addEventListener("click", () => {
+    items = buildInitialItems();
+    currentIndex = 0;
+    activeView === "card" ? renderCard() : renderList();
+  });
 
-/* ============ KHỞI ĐỘNG ============ */
-deck = loadDeck();
-saveDeck();
-nextCard();
-updateStats();
+  document.getElementById("resetLearnedBtn").addEventListener("click", () => {
+    if (confirm("Đặt lại toàn bộ trạng thái Đã thuộc về Chưa thuộc?")) {
+      learnedMap = {};
+      saveLearned();
+      currentIndex = 0;
+      activeView === "card" ? renderCard() : renderList();
+    }
+  });
+
+  document.getElementById("tabCard").addEventListener("click", () => switchView("card"));
+  document.getElementById("tabList").addEventListener("click", () => switchView("list"));
+
+  // Thẻ từng từ controls
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    const filtered = getFilteredItems();
+    if (!filtered.length) return;
+    currentIndex = (currentIndex - 1 + filtered.length) % filtered.length;
+    meaningVisible = false;
+    renderCard();
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const filtered = getFilteredItems();
+    if (!filtered.length) return;
+    currentIndex = (currentIndex + 1) % filtered.length;
+    meaningVisible = false;
+    renderCard();
+  });
+
+  document.getElementById("toggleMeaningBtn").addEventListener("click", () => {
+    meaningVisible = !meaningVisible;
+    renderCard();
+  });
+
+  document.getElementById("cardMeaning").addEventListener("click", () => {
+    meaningVisible = !meaningVisible;
+    renderCard();
+  });
+
+  document.getElementById("learnedToggleBtn").addEventListener("click", () => {
+    const filtered = getFilteredItems();
+    if (!filtered.length) return;
+    const item = filtered[currentIndex];
+    if (learnedMap[item.word]) delete learnedMap[item.word];
+    else learnedMap[item.word] = true;
+    saveLearned();
+    renderCard();
+  });
+
+  // Danh sách controls
+  document.getElementById("showAllMeaningsBtn").addEventListener("click", () => {
+    listMeaningsVisible = true;
+    renderList();
+  });
+
+  document.getElementById("hideAllMeaningsBtn").addEventListener("click", () => {
+    listMeaningsVisible = false;
+    renderList();
+  });
+
+  document.getElementById("markAllFilteredLearnedBtn").addEventListener("click", () => {
+    const filtered = getFilteredItems();
+    filtered.forEach(i => { learnedMap[i.word] = true; });
+    saveLearned();
+    renderList();
+  });
+
+  document.getElementById("unmarkAllFilteredLearnedBtn").addEventListener("click", () => {
+    const filtered = getFilteredItems();
+    filtered.forEach(i => { delete learnedMap[i.word]; });
+    saveLearned();
+    renderList();
+  });
+
+  // Bàn phím trong chế độ thẻ
+  document.addEventListener("keydown", e => {
+    if (activeView !== "card") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      document.getElementById("prevBtn").click();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      document.getElementById("nextBtn").click();
+    } else if (e.code === "Space") {
+      e.preventDefault();
+      meaningVisible = !meaningVisible;
+      renderCard();
+    } else if (e.key === "Enter" || e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      document.getElementById("learnedToggleBtn").click();
+    }
+  });
+}
+
+/* ============ KHỞI CHẠY ============ */
+originalItems = buildInitialItems();
+items = buildInitialItems();
+learnedMap = loadLearned();
+initCategoryFilter();
+bindEvents();
+switchView("card");
 </script>
 </body>
 </html>
