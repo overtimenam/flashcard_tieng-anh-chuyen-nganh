@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocabMaster – English for Accounting</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f0f4ff; color: #1f2937; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+  }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { font-size: 1.5rem; color: #4f46e5; margin-bottom: 10px; }
+  .stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .stats span {
+    background: #fff; padding: 5px 12px; border-radius: 999px;
+    font-size: 0.82rem; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .stats b { color: #4f46e5; }
+
+  .card {
+    perspective: 1200px; width: 100%; max-width: 520px; height: 330px;
+    margin: 0 auto 18px; cursor: pointer;
+  }
+  .card-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform .6s cubic-bezier(.4,.2,.2,1);
+    transform-style: preserve-3d;
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px; background: #fff;
+    box-shadow: 0 6px 24px rgba(79,70,229,.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px 28px; text-align: center;
+  }
+  .card-back { transform: rotateY(180deg); background: #fafaff; }
+  .card-category {
+    position: absolute; top: 12px; left: 12px;
+    background: #eef2ff; color: #6366f1;
+    font-size: 0.68rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  }
+  .card-word { font-size: 1.7rem; font-weight: 700; color: #4f46e5; line-height: 1.3; }
+  .card-meaning { font-size: 1.25rem; font-weight: 600; color: #111827; line-height: 1.45; }
+  .hint { position: absolute; bottom: 14px; font-size: 0.78rem; color: #9ca3af; }
+
+  .ratings { display: flex; gap: 8px; justify-content: center; max-width: 520px; margin: 0 auto; }
+  .rate-btn {
+    flex: 1; padding: 12px 4px; border: none; border-radius: 12px;
+    font-size: 0.85rem; font-weight: 600; color: #fff; cursor: pointer;
+    transition: transform .1s, box-shadow .2s;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .rate-btn small { opacity: .7; font-weight: 400; font-size: .7rem; }
+  .rate-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+  .rate-btn.again { background: #ef4444; }
+  .rate-btn.hard  { background: #f59e0b; }
+  .rate-btn.good  { background: #10b981; }
+  .rate-btn.easy  { background: #3b82f6; }
+
+  .flip-btn {
+    display: block; margin: 0 auto; padding: 12px 44px;
+    background: #4f46e5; color: #fff; border: none; border-radius: 12px;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  .flip-btn:hover { background: #4338ca; }
+  .empty { text-align: center; padding: 40px; font-size: 1.05rem; color: #6b7280; line-height: 1.7; }
+
+  footer { margin-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  footer button {
+    padding: 8px 16px; border: 1px solid #d1d5db; background: #fff;
+    border-radius: 8px; cursor: pointer; font-size: 0.82rem; color: #374151;
+  }
+  footer button:hover { background: #f9fafb; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 English for Accounting</h1>
+  <div class="stats">
+    <span>Tổng: <b id="statTotal">0</b></span>
+    <span>Đến hạn: <b id="statDue">0</b></span>
+    <span>Đã học: <b id="statLearned">0</b></span>
+  </div>
+</header>
+
+<main>
+  <div id="emptyState" class="empty" hidden>
+    🎉 Hôm nay bạn đã học xong hết từ đến hạn!<br>
+    <small>Quay lại sau nhé.</small>
+  </div>
+
+  <div id="cardArea">
+    <div id="card" class="card">
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <div class="card-category" id="cardCategoryFront"></div>
+          <div class="card-word" id="cardWord"></div>
+          <div class="hint">Nhấn Space hoặc click để lật thẻ</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-category" id="cardCategoryBack"></div>
+          <div class="card-meaning" id="cardMeaning"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ratingButtons" class="ratings" hidden>
+      <button class="rate-btn again" data-rating="0">Lại<small>1</small></button>
+      <button class="rate-btn hard"  data-rating="1">Khó<small>2</small></button>
+      <button class="rate-btn good"  data-rating="2">Tốt<small>3</small></button>
+      <button class="rate-btn easy"  data-rating="3">Dễ<small>4</small></button>
+    </div>
+
+    <button id="flipBtn" class="flip-btn">Lật thẻ</button>
+  </div>
+</main>
+
+<footer>
+  <button id="resetBtn">🔄 Đặt lại tiến độ</button>
+</footer>
+
+<script>
+/* ============ KHO TỪ VỰNG – trích từ English_for_Accounting.docx ============ */
+const VOCAB = [
+  // 1. QUY TRÌNH GHI SỔ KẾ TOÁN (20)
+  ["Accounting Cycle", "Chu trình kế toán", "Quy trình ghi sổ"],
+  ["Transaction Analysis", "Phân tích nghiệp vụ kinh tế", "Quy trình ghi sổ"],
+  ["Account Title", "Tên tài khoản kế toán", "Quy trình ghi sổ"],
+  ["Account Number", "Số hiệu tài khoản", "Quy trình ghi sổ"],
+  ["Journal Entry", "Bút toán nhật ký", "Quy trình ghi sổ"],
+  ["General Journal", "Sổ nhật ký chung", "Quy trình ghi sổ"],
+  ["Book of Original Entry", "Sổ ghi chép ban đầu", "Quy trình ghi sổ"],
+  ["Ledger", "Sổ cái", "Quy trình ghi sổ"],
+  ["Chart of Accounts", "Danh mục hệ thống tài khoản", "Quy trình ghi sổ"],
+  ["Simple Entry", "Bút toán đơn (chỉ có hai tài khoản)", "Quy trình ghi sổ"],
+  ["Compound Entry", "Bút toán phức hợp (từ ba tài khoản trở lên)", "Quy trình ghi sổ"],
+  ["Three-Column Form of Account", "Mẫu tài khoản ba cột", "Quy trình ghi sổ"],
+  ["Reference (Ref.)", "Số tham chiếu / thông tin đối chiếu", "Quy trình ghi sổ"],
+  ["Explanation", "Diễn giải nghiệp vụ", "Quy trình ghi sổ"],
+  ["Journal Page", "Trang sổ nhật ký", "Quy trình ghi sổ"],
+  ["Account Balance", "Số dư tài khoản", "Quy trình ghi sổ"],
+  ["Journalizing", "Ghi bút toán vào sổ nhật ký", "Quy trình ghi sổ"],
+  ["Posting", "Chuyển bút toán từ nhật ký sang sổ cái", "Quy trình ghi sổ"],
+  ["On Account", "Mua chịu / bán chịu / ghi nợ, tùy ngữ cảnh", "Quy trình ghi sổ"],
+  ["Bookkeeping Function", "Chức năng ghi sổ kế toán", "Quy trình ghi sổ"],
+
+  // 2. BẢNG CÂN ĐỐI KẾ TOÁN VÀ CÁC KHOẢN MỤC (22)
+  ["Cash and Cash Equivalents", "Tiền và các khoản tương đương tiền", "Bảng cân đối kế toán"],
+  ["Short-Term Investments", "Các khoản đầu tư ngắn hạn", "Bảng cân đối kế toán"],
+  ["Long-Term Notes Receivable", "Các khoản phải thu dài hạn bằng giấy nhận nợ", "Bảng cân đối kế toán"],
+  ["Interest Receivable", "Lãi phải thu", "Bảng cân đối kế toán"],
+  ["Other Current Assets", "Các tài sản ngắn hạn khác", "Bảng cân đối kế toán"],
+  ["Prepayments / Prepaid Expenses", "Các khoản trả trước / chi phí trả trước", "Bảng cân đối kế toán"],
+  ["Operating Cycle", "Chu kỳ kinh doanh", "Bảng cân đối kế toán"],
+  ["Fixed Assets", "Tài sản cố định", "Bảng cân đối kế toán"],
+  ["Plant Assets", "Tài sản cố định phục vụ hoạt động kinh doanh", "Bảng cân đối kế toán"],
+  ["Copyrights", "Bản quyền", "Bảng cân đối kế toán"],
+  ["Trademarks", "Nhãn hiệu thương mại", "Bảng cân đối kế toán"],
+  ["Trade Names", "Tên thương mại", "Bảng cân đối kế toán"],
+  ["Accumulated Amortization", "Hao mòn / khấu hao lũy kế của tài sản vô hình", "Bảng cân đối kế toán"],
+  ["Current Maturities of Long-Term Debt", "Phần nợ dài hạn đến hạn trả trong ngắn hạn", "Bảng cân đối kế toán"],
+  ["Mortgage Payable", "Khoản vay thế chấp phải trả", "Bảng cân đối kế toán"],
+  ["Unearned Service Revenue", "Doanh thu dịch vụ chưa thực hiện / doanh thu nhận trước", "Bảng cân đối kế toán"],
+  ["Other Current Liabilities", "Các khoản nợ ngắn hạn khác", "Bảng cân đối kế toán"],
+  ["Working Capital", "Vốn lưu động ròng", "Bảng cân đối kế toán"],
+  ["Liquidity", "Khả năng thanh khoản", "Bảng cân đối kế toán"],
+  ["Illiquidity", "Tình trạng mất khả năng thanh khoản", "Bảng cân đối kế toán"],
+  ["Long-Term Notes Payable", "Các khoản vay dài hạn bằng giấy nhận nợ", "Bảng cân đối kế toán"],
+  ["Short-Term Creditors", "Các chủ nợ ngắn hạn", "Bảng cân đối kế toán"],
+
+  // 3. BÁO CÁO KẾT QUẢ KINH DOANH VÀ VỐN CHỦ SỞ HỮU (26)
+  ["Statement of Owner's Equity", "Báo cáo vốn chủ sở hữu", "Báo cáo KQKD & VCSH"],
+  ["Retained Earnings Statement", "Báo cáo lợi nhuận giữ lại", "Báo cáo KQKD & VCSH"],
+  ["Retained Earnings", "Lợi nhuận giữ lại / lợi nhuận chưa phân phối", "Báo cáo KQKD & VCSH"],
+  ["Stockholders' Equity", "Vốn chủ sở hữu của cổ đông", "Báo cáo KQKD & VCSH"],
+  ["Dividends Declared", "Cổ tức đã công bố", "Báo cáo KQKD & VCSH"],
+  ["Dividends Paid", "Cổ tức đã chi trả", "Báo cáo KQKD & VCSH"],
+  ["Operating Expenses", "Chi phí hoạt động kinh doanh", "Báo cáo KQKD & VCSH"],
+  ["Selling Expenses", "Chi phí bán hàng", "Báo cáo KQKD & VCSH"],
+  ["Administrative Expenses", "Chi phí quản lý doanh nghiệp", "Báo cáo KQKD & VCSH"],
+  ["Gross Margin", "Lợi nhuận gộp (đồng nghĩa với Gross Profit)", "Báo cáo KQKD & VCSH"],
+  ["Gross Profit Rate", "Tỷ suất lợi nhuận gộp", "Báo cáo KQKD & VCSH"],
+  ["Nonoperating Activities", "Hoạt động ngoài hoạt động kinh doanh chính", "Báo cáo KQKD & VCSH"],
+  ["Bottom Line", "Kết quả lợi nhuận cuối cùng trên báo cáo", "Báo cáo KQKD & VCSH"],
+  ["Comprehensive Income", "Thu nhập toàn diện", "Báo cáo KQKD & VCSH"],
+  ["Other Comprehensive Income", "Thu nhập toàn diện khác", "Báo cáo KQKD & VCSH"],
+  ["Unrealized Gain", "Khoản lãi chưa thực hiện", "Báo cáo KQKD & VCSH"],
+  ["Unrealized Loss", "Khoản lỗ chưa thực hiện", "Báo cáo KQKD & VCSH"],
+  ["Marketable Securities", "Chứng khoán có thể mua bán trên thị trường", "Báo cáo KQKD & VCSH"],
+  ["Merchandiser", "Doanh nghiệp thương mại", "Báo cáo KQKD & VCSH"],
+  ["Merchandising Company", "Công ty kinh doanh thương mại", "Báo cáo KQKD & VCSH"],
+  ["Periodic Inventory System", "Hệ thống kiểm kê hàng tồn kho định kỳ", "Báo cáo KQKD & VCSH"],
+  ["Perpetual Inventory System", "Hệ thống kê khai hàng tồn kho thường xuyên", "Báo cáo KQKD & VCSH"],
+  ["Cost of Goods Available for Sale", "Giá trị hàng hóa sẵn sàng để bán", "Báo cáo KQKD & VCSH"],
+  ["Beginning Inventory", "Hàng tồn kho đầu kỳ", "Báo cáo KQKD & VCSH"],
+  ["Ending Inventory", "Hàng tồn kho cuối kỳ", "Báo cáo KQKD & VCSH"],
+  ["Inventory on Hand", "Hàng tồn kho thực tế hiện có", "Báo cáo KQKD & VCSH"],
+
+  // 4. BÁO CÁO LƯU CHUYỂN TIỀN TỆ (30)
+  ["Cash Inflows", "Dòng tiền vào", "Lưu chuyển tiền tệ"],
+  ["Cash Outflows", "Dòng tiền ra", "Lưu chuyển tiền tệ"],
+  ["Cash Receipts", "Các khoản tiền thu được", "Lưu chuyển tiền tệ"],
+  ["Cash Payments", "Các khoản tiền đã chi trả", "Lưu chuyển tiền tệ"],
+  ["Net Increase in Cash", "Mức tăng tiền thuần", "Lưu chuyển tiền tệ"],
+  ["Net Decrease in Cash", "Mức giảm tiền thuần", "Lưu chuyển tiền tệ"],
+  ["Comparative Balance Sheets", "Các bảng cân đối kế toán so sánh", "Lưu chuyển tiền tệ"],
+  ["Direct Method", "Phương pháp trực tiếp", "Lưu chuyển tiền tệ"],
+  ["Indirect Method", "Phương pháp gián tiếp", "Lưu chuyển tiền tệ"],
+  ["Reconciliation Method", "Phương pháp đối chiếu / điều chỉnh (phương pháp gián tiếp)", "Lưu chuyển tiền tệ"],
+  ["Net Cash Provided by Operating Activities", "Tiền thuần được tạo ra từ hoạt động kinh doanh", "Lưu chuyển tiền tệ"],
+  ["Net Cash Used by Operating Activities", "Tiền thuần sử dụng cho hoạt động kinh doanh", "Lưu chuyển tiền tệ"],
+  ["Noncash Expenses", "Chi phí phi tiền mặt", "Lưu chuyển tiền tệ"],
+  ["Noncash Charge", "Khoản chi phí không làm phát sinh dòng tiền chi ra", "Lưu chuyển tiền tệ"],
+  ["Depreciation Expense", "Chi phí khấu hao tài sản cố định hữu hình", "Lưu chuyển tiền tệ"],
+  ["Amortization Expense", "Chi phí phân bổ / khấu hao tài sản vô hình", "Lưu chuyển tiền tệ"],
+  ["Bad Debt Expense", "Chi phí nợ khó đòi", "Lưu chuyển tiền tệ"],
+  ["Gain on Disposal of Plant Assets", "Lãi từ thanh lý / nhượng bán tài sản cố định", "Lưu chuyển tiền tệ"],
+  ["Loss on Disposal of Plant Assets", "Lỗ từ thanh lý / nhượng bán tài sản cố định", "Lưu chuyển tiền tệ"],
+  ["Performance Obligation", "Nghĩa vụ thực hiện", "Lưu chuyển tiền tệ"],
+  ["Performance Obligation Is Satisfied", "Nghĩa vụ thực hiện đã được hoàn thành", "Lưu chuyển tiền tệ"],
+  ["Reconcile Net Income to Net Cash", "Điều chỉnh / đối chiếu lợi nhuận thuần về tiền thuần", "Lưu chuyển tiền tệ"],
+  ["Going Concern", "Hoạt động liên tục", "Lưu chuyển tiền tệ"],
+  ["Principal on Loans", "Tiền gốc của các khoản cho vay", "Lưu chuyển tiền tệ"],
+  ["Add Back", "Cộng lại / ghi cộng trở lại", "Lưu chuyển tiền tệ"],
+  ["Settle Debts", "Thanh toán các khoản nợ", "Lưu chuyển tiền tệ"],
+  ["Issue Debt", "Phát hành các khoản nợ / công cụ nợ", "Lưu chuyển tiền tệ"],
+  ["Repay Amounts Borrowed", "Hoàn trả các khoản tiền đã vay", "Lưu chuyển tiền tệ"],
+  ["Repurchase Shares", "Mua lại cổ phiếu", "Lưu chuyển tiền tệ"],
+
+  // 5.1 CHỨC NĂNG QUẢN LÝ VÀ NHÂN SỰ (19)
+  ["Planning", "Lập kế hoạch", "Quản trị & nhân sự"],
+  ["Directing", "Điều hành / chỉ đạo", "Quản trị & nhân sự"],
+  ["Controlling", "Kiểm soát", "Quản trị & nhân sự"],
+  ["Management Functions", "Các chức năng quản lý", "Quản trị & nhân sự"],
+  ["Organizational Structure", "Cơ cấu tổ chức", "Quản trị & nhân sự"],
+  ["Organization Chart", "Sơ đồ tổ chức", "Quản trị & nhân sự"],
+  ["Delegation of Authority", "Sự ủy quyền", "Quản trị & nhân sự"],
+  ["Delegation of Responsibility", "Sự phân công trách nhiệm", "Quản trị & nhân sự"],
+  ["General-Purpose Information", "Thông tin phục vụ mục đích chung", "Quản trị & nhân sự"],
+  ["Special-Purpose Information", "Thông tin phục vụ mục đích cụ thể", "Quản trị & nhân sự"],
+  ["Subunits of the Business", "Các bộ phận trực thuộc doanh nghiệp", "Quản trị & nhân sự"],
+  ["Line Positions", "Các vị trí trực tiếp tham gia hoạt động tạo doanh thu chính", "Quản trị & nhân sự"],
+  ["Staff Positions", "Các vị trí hỗ trợ hoạt động của nhân viên trực tiếp", "Quản trị & nhân sự"],
+  ["Board of Directors", "Hội đồng quản trị", "Quản trị & nhân sự"],
+  ["Chief Executive Officer (CEO)", "Giám đốc điều hành", "Quản trị & nhân sự"],
+  ["Chief Financial Officer (CFO)", "Giám đốc tài chính", "Quản trị & nhân sự"],
+  ["Controller", "Người phụ trách kế toán và kiểm soát nội bộ", "Quản trị & nhân sự"],
+  ["Treasurer", "Người phụ trách quản lý ngân quỹ doanh nghiệp", "Quản trị & nhân sự"],
+  ["Supervisors", "Người giám sát / quản đốc", "Quản trị & nhân sự"],
+
+  // 5.2 SẢN XUẤT VÀ CHI PHÍ (25)
+  ["Manufacturing", "Hoạt động sản xuất / chế tạo", "Sản xuất & chi phí"],
+  ["Manufacturing Process", "Quy trình sản xuất", "Sản xuất & chi phí"],
+  ["Raw Materials", "Nguyên vật liệu thô", "Sản xuất & chi phí"],
+  ["Raw Materials Inventory", "Hàng tồn kho nguyên vật liệu", "Sản xuất & chi phí"],
+  ["Indirect Materials", "Nguyên vật liệu gián tiếp", "Sản xuất & chi phí"],
+  ["Indirect Labor", "Nhân công gián tiếp", "Sản xuất & chi phí"],
+  ["Factory Overhead", "Chi phí sản xuất chung", "Sản xuất & chi phí"],
+  ["Indirect Manufacturing Costs", "Chi phí sản xuất gián tiếp", "Sản xuất & chi phí"],
+  ["Burden", "Chi phí sản xuất chung", "Sản xuất & chi phí"],
+  ["Finished Goods", "Thành phẩm", "Sản xuất & chi phí"],
+  ["Finished Goods Inventory", "Hàng tồn kho thành phẩm", "Sản xuất & chi phí"],
+  ["Inventorable Costs", "Chi phí được tính vào hàng tồn kho", "Sản xuất & chi phí"],
+  ["Cost of Goods Manufactured (COGM)", "Giá thành sản phẩm hoàn thành", "Sản xuất & chi phí"],
+  ["Cost of Goods Manufactured Schedule", "Bảng tính giá thành sản phẩm hoàn thành", "Sản xuất & chi phí"],
+  ["Beginning Work in Process", "Sản phẩm dở dang đầu kỳ", "Sản xuất & chi phí"],
+  ["Ending Work in Process", "Sản phẩm dở dang cuối kỳ", "Sản xuất & chi phí"],
+  ["Direct Materials Used", "Nguyên vật liệu trực tiếp đã sử dụng", "Sản xuất & chi phí"],
+  ["Raw Materials Available for Use", "Nguyên vật liệu sẵn có để sử dụng", "Sản xuất & chi phí"],
+  ["Cost of Services Performed Schedule", "Bảng tính chi phí dịch vụ đã thực hiện", "Sản xuất & chi phí"],
+  ["Cost per Unit", "Chi phí trên một đơn vị sản phẩm", "Sản xuất & chi phí"],
+  ["Production Volume", "Sản lượng sản xuất", "Sản xuất & chi phí"],
+  ["Factory Repairs", "Chi phí sửa chữa nhà xưởng", "Sản xuất & chi phí"],
+  ["Factory Utilities", "Chi phí điện, nước và tiện ích nhà xưởng", "Sản xuất & chi phí"],
+  ["Factory Depreciation", "Chi phí khấu hao nhà xưởng / thiết bị nhà máy", "Sản xuất & chi phí"],
+  ["Factory Insurance", "Chi phí bảo hiểm nhà xưởng", "Sản xuất & chi phí"],
+
+  // 5.3 PHƯƠNG PHÁP QUẢN TRỊ CHI PHÍ HIỆN ĐẠI (17)
+  ["Value Chain", "Chuỗi giá trị", "Quản trị chi phí hiện đại"],
+  ["Lean Manufacturing", "Sản xuất tinh gọn", "Quản trị chi phí hiện đại"],
+  ["Just-in-Time (JIT) Inventory", "Hàng tồn kho đúng thời điểm", "Quản trị chi phí hiện đại"],
+  ["Total Quality Management (TQM)", "Quản lý chất lượng toàn diện", "Quản trị chi phí hiện đại"],
+  ["Theory of Constraints", "Lý thuyết về các điểm hạn chế", "Quản trị chi phí hiện đại"],
+  ["Bottleneck", "Điểm nghẽn / nút thắt cổ chai", "Quản trị chi phí hiện đại"],
+  ["Enterprise Resource Planning (ERP)", "Hoạch định nguồn lực doanh nghiệp", "Quản trị chi phí hiện đại"],
+  ["Computer-Integrated Manufacturing", "Sản xuất tích hợp bằng máy tính", "Quản trị chi phí hiện đại"],
+  ["Automated Manufacturing", "Sản xuất tự động hóa", "Quản trị chi phí hiện đại"],
+  ["Cost Allocation", "Phân bổ chi phí", "Quản trị chi phí hiện đại"],
+  ["Overhead Allocation", "Phân bổ chi phí sản xuất chung", "Quản trị chi phí hiện đại"],
+  ["Overhead Pool", "Nhóm / tập hợp chi phí sản xuất chung", "Quản trị chi phí hiện đại"],
+  ["Setup", "Công đoạn chuẩn bị / thiết lập máy móc", "Quản trị chi phí hiện đại"],
+  ["Activity-Based Costing (ABC)", "Phương pháp tính giá thành dựa trên hoạt động", "Quản trị chi phí hiện đại"],
+  ["Balanced Scorecard", "Thẻ điểm cân bằng", "Quản trị chi phí hiện đại"],
+  ["Financial Measures", "Các chỉ tiêu tài chính", "Quản trị chi phí hiện đại"],
+  ["Nonfinancial Measures", "Các chỉ tiêu phi tài chính", "Quản trị chi phí hiện đại"],
+
+  // 6. ĐẠO ĐỨC KẾ TOÁN VÀ TRÁCH NHIỆM DOANH NGHIỆP (24)
+  ["Stakeholders", "Các bên liên quan", "Đạo đức kế toán & CSR"],
+  ["Ethical Dilemma", "Tình huống khó xử về đạo đức", "Đạo đức kế toán & CSR"],
+  ["Ethical Behavior", "Hành vi có đạo đức", "Đạo đức kế toán & CSR"],
+  ["Code of Ethics", "Bộ quy tắc đạo đức", "Đạo đức kế toán & CSR"],
+  ["Ethical Standards", "Các tiêu chuẩn đạo đức", "Đạo đức kế toán & CSR"],
+  ["Fraudulent Financial Activity", "Hoạt động gian lận tài chính", "Đạo đức kế toán & CSR"],
+  ["Financial Scandals", "Các vụ bê bối tài chính", "Đạo đức kế toán & CSR"],
+  ["Financial Manipulation", "Thao túng số liệu tài chính", "Đạo đức kế toán & CSR"],
+  ["Internal Control", "Kiểm soát nội bộ", "Đạo đức kế toán & CSR"],
+  ["Internal Control System", "Hệ thống kiểm soát nội bộ", "Đạo đức kế toán & CSR"],
+  ["Audit Committee", "Ủy ban kiểm toán", "Đạo đức kế toán & CSR"],
+  ["Independent Members", "Các thành viên độc lập", "Đạo đức kế toán & CSR"],
+  ["Certify the Accuracy", "Xác nhận tính chính xác", "Đạo đức kế toán & CSR"],
+  ["Financial Misconduct", "Hành vi sai phạm tài chính", "Đạo đức kế toán & CSR"],
+  ["Corporate Social Responsibility (CSR)", "Trách nhiệm xã hội của doanh nghiệp", "Đạo đức kế toán & CSR"],
+  ["Sustainable Business Practices", "Các hoạt động kinh doanh bền vững", "Đạo đức kế toán & CSR"],
+  ["Sustainability Reports", "Báo cáo phát triển bền vững", "Đạo đức kế toán & CSR"],
+  ["Triple Bottom Line", "Bộ ba tiêu chí: Con người – Hành tinh – Lợi nhuận", "Đạo đức kế toán & CSR"],
+  ["Materiality", "Tính trọng yếu", "Đạo đức kế toán & CSR"],
+  ["Reliability", "Độ tin cậy", "Đạo đức kế toán & CSR"],
+  ["Verification", "Sự xác minh / kiểm chứng", "Đạo đức kế toán & CSR"],
+  ["Outside Third Party", "Bên thứ ba độc lập", "Đạo đức kế toán & CSR"],
+  ["Social Compliance Audit", "Đánh giá việc tuân thủ trách nhiệm xã hội", "Đạo đức kế toán & CSR"],
+  ["IMA Statement of Ethical Professional Practice", "Bộ quy tắc thực hành nghề nghiệp có đạo đức của Hiệp hội Kế toán Quản trị Hoa Kỳ", "Đạo đức kế toán & CSR"],
+
+  // 7. THUẬT NGỮ CẦN CHỈNH LẠI CÁCH DỊCH (13)
+  ["Sales Discounts", "Chiết khấu bán hàng / chiết khấu thanh toán", "Thuật ngữ cần lưu ý"],
+  ["Sales Returns and Allowances", "Hàng bán bị trả lại và giảm giá hàng bán", "Thuật ngữ cần lưu ý"],
+  ["Corporation", "Công ty có tư cách pháp nhân độc lập", "Thuật ngữ cần lưu ý"],
+  ["Capital Stock", "Vốn cổ phần", "Thuật ngữ cần lưu ý"],
+  ["Common Stock", "Cổ phiếu phổ thông", "Thuật ngữ cần lưu ý"],
+  ["Fair Value", "Giá trị hợp lý", "Thuật ngữ cần lưu ý"],
+  ["Accumulated Depreciation", "Khấu hao lũy kế", "Thuật ngữ cần lưu ý"],
+  ["Write Down an Asset", "Ghi giảm giá trị tài sản", "Thuật ngữ cần lưu ý"],
+  ["Overstatement", "Sự ghi nhận / trình bày cao hơn thực tế", "Thuật ngữ cần lưu ý"],
+  ["Understatement", "Sự ghi nhận / trình bày thấp hơn thực tế", "Thuật ngữ cần lưu ý"],
+  ["Owner's Drawings", "Khoản chủ sở hữu rút vốn / rút tài sản", "Thuật ngữ cần lưu ý"],
+  ["Income from Operations", "Lợi nhuận từ hoạt động kinh doanh", "Thuật ngữ cần lưu ý"],
+  ["Net Income", "Lợi nhuận thuần / lợi nhuận ròng", "Thuật ngữ cần lưu ý"],
+
+  // 8. CỤM TỪ TIẾNG ANH THƯỜNG GẶP KHI DỊCH VĂN BẢN (31)
+  ["Consists of", "Bao gồm / cấu thành từ", "Cụm từ thường gặp"],
+  ["Is referred to as", "Được gọi là", "Cụm từ thường gặp"],
+  ["Is known as", "Được biết đến với tên gọi là", "Cụm từ thường gặp"],
+  ["Is defined as", "Được định nghĩa là", "Cụm từ thường gặp"],
+  ["Is classified as", "Được phân loại là", "Cụm từ thường gặp"],
+  ["Is reported as", "Được trình bày / báo cáo là", "Cụm từ thường gặp"],
+  ["Is recorded in", "Được ghi nhận vào", "Cụm từ thường gặp"],
+  ["Is recognized when", "Được ghi nhận khi", "Cụm từ thường gặp"],
+  ["Is associated with", "Có liên quan đến", "Cụm từ thường gặp"],
+  ["Is incurred during the period", "Phát sinh trong kỳ", "Cụm từ thường gặp"],
+  ["Is used to determine", "Được sử dụng để xác định", "Cụm từ thường gặp"],
+  ["Is used to assess", "Được sử dụng để đánh giá", "Cụm từ thường gặp"],
+  ["Is responsible for", "Chịu trách nhiệm về", "Cụm từ thường gặp"],
+  ["In order to", "Nhằm / để", "Cụm từ thường gặp"],
+  ["As a result", "Kết quả là / do đó", "Cụm từ thường gặp"],
+  ["In contrast", "Ngược lại / trái lại", "Cụm từ thường gặp"],
+  ["In addition", "Ngoài ra", "Cụm từ thường gặp"],
+  ["On the basis of", "Trên cơ sở", "Cụm từ thường gặp"],
+  ["As they come due", "Khi các khoản nợ đến hạn", "Cụm từ thường gặp"],
+  ["For a specific period of time", "Trong một khoảng thời gian cụ thể", "Cụm từ thường gặp"],
+  ["At a given time", "Tại một thời điểm nhất định", "Cụm từ thường gặp"],
+  ["At the end of the period", "Vào cuối kỳ", "Cụm từ thường gặp"],
+  ["During the current period", "Trong kỳ hiện tại", "Cụm từ thường gặp"],
+  ["Less:", "Trừ đi:", "Cụm từ thường gặp"],
+  ["Convert A into B", "Chuyển đổi A thành B", "Cụm từ thường gặp"],
+  ["Comply with", "Tuân thủ", "Cụm từ thường gặp"],
+  ["Settle a liability", "Thanh toán một khoản nợ phải trả", "Cụm từ thường gặp"],
+  ["Dispose of an asset", "Thanh lý / nhượng bán tài sản", "Cụm từ thường gặp"],
+  ["Allocate costs", "Phân bổ chi phí", "Cụm từ thường gặp"],
+  ["Increase or decrease", "Tăng hoặc giảm", "Cụm từ thường gặp"],
+  ["Provide information about", "Cung cấp thông tin về", "Cụm từ thường gặp"]
+];
+
+/* ============ LOGIC ============ */
+const STORAGE_KEY = 'vocabmaster_accounting_v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+let deck = [];
+let currentCard = null;
+let isFlipped = false;
+
+function initDeck(vocab) {
+  return vocab.map((v, i) => ({
+    id: i,
+    word: v[0],
+    meaning: v[1],
+    category: v[2] || '',
+    repetitions: 0,
+    interval: 0,
+    ease: 2.5,
+    dueDate: 0,
+    lastReviewed: null
+  }));
+}
+
+function loadDeck() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { return JSON.parse(saved); } catch (e) { /* hỏng thì tạo lại */ }
+  }
+  return initDeck(VOCAB);
+}
+
+function saveDeck() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(deck));
+}
+
+function updateCard(card, rating) {
+  const q = [2, 3, 4, 5][rating];
+  if (q < 3) {
+    card.repetitions = 0;
+    card.interval = 0;
+    card.dueDate = Date.now();
+  } else {
+    if (card.repetitions === 0) card.interval = 1;
+    else if (card.repetitions === 1) card.interval = 6;
+    else card.interval = Math.round(card.interval * card.ease);
+    card.repetitions++;
+    card.dueDate = Date.now() + card.interval * DAY_MS;
+  }
+  card.ease = Math.max(1.3, card.ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  card.lastReviewed = Date.now();
+  return card;
+}
+
+function renderCard() {
+  if (!currentCard) return;
+  document.getElementById('cardWord').textContent = currentCard.word;
+  document.getElementById('cardMeaning').textContent = currentCard.meaning;
+  document.getElementById('cardCategoryFront').textContent = currentCard.category;
+  document.getElementById('cardCategoryBack').textContent = currentCard.category;
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('ratingButtons').hidden = true;
+  document.getElementById('flipBtn').hidden = false;
+}
+
+function nextCard() {
+  const now = Date.now();
+  const due = deck.filter(c => c.dueDate <= now);
+  if (due.length === 0) {
+    currentCard = null;
+    document.getElementById('cardArea').hidden = true;
+    document.getElementById('emptyState').hidden = false;
+    return;
+  }
+  due.sort((a, b) => a.dueDate - b.dueDate);
+  currentCard = due[0];
+  document.getElementById('cardArea').hidden = false;
+  document.getElementById('emptyState').hidden = true;
+  renderCard();
+}
+
+function updateStats() {
+  const now = Date.now();
+  document.getElementById('statTotal').textContent = deck.length;
+  document.getElementById('statDue').textContent = deck.filter(c => c.dueDate <= now).length;
+  document.getElementById('statLearned').textContent = deck.filter(c => c.repetitions > 0).length;
+}
+
+function flip() {
+  if (!currentCard) return;
+  isFlipped = !isFlipped;
+  document.getElementById('card').classList.toggle('flipped', isFlipped);
+  document.getElementById('ratingButtons').hidden = !isFlipped;
+  document.getElementById('flipBtn').hidden = isFlipped;
+}
+
+function rate(rating) {
+  if (!currentCard) return;
+  updateCard(currentCard, rating);
+  saveDeck();
+  nextCard();
+  updateStats();
+}
+
+document.getElementById('card').addEventListener('click', flip);
+document.getElementById('flipBtn').addEventListener('click', flip);
+document.querySelectorAll('.rate-btn').forEach(btn => {
+  btn.addEventListener('click', e => rate(+e.currentTarget.dataset.rating));
+});
+
+document.addEventListener('keydown', e => {
+  if (!currentCard) return;
+  if (e.code === 'Space') { e.preventDefault(); flip(); }
+  if (isFlipped && ['1','2','3','4'].includes(e.key)) rate(+e.key - 1);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Xoá toàn bộ tiến độ học? (Vẫn giữ nguyên kho từ vựng)')) return;
+  deck = initDeck(VOCAB);
+  saveDeck();
+  nextCard();
+  updateStats();
+});
+
+/* ============ KHỞI ĐỘNG ============ */
+deck = loadDeck();
+saveDeck();
+nextCard();
+updateStats();
+</script>
+</body>
+</html>
